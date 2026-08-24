@@ -1,0 +1,32 @@
+# config.yaml — Delta-Neutral Funding Bot settings
+# Edit these values to change behavior. No code changes needed.
+
+network:
+  # "testnet" or "mainnet". This is only the default; `python scan.py --network
+  # testnet` overrides it for a single run. Mainnet is the default here because
+  # this scanner only reads public data and can never place an order — testnet
+  # funding numbers are synthetic and wouldn't reflect real opportunities.
+  default: mainnet
+
+scanner:
+  # Minimum funding APR, as a percent (5.0 = 5%/year), for a coin to appear.
+  # Because this bot's strategy is long spot / short perpetual, only positive
+  # funding rates (shorts get paid) are usable opportunities. Keep this
+  # positive so negative-funding coins are filtered out automatically.
+  min_funding_apr_pct: 5.0
+
+  # Minimum 24h traded notional volume (USD) required to consider a coin.
+  # Filters out thin markets where the displayed price is not realistically
+  # tradable at any size.
+  min_24h_volume_usd: 1000000
+
+  # Minimum open interest (USD) required to consider a coin.
+  min_open_interest_usd: 500000
+
+  # How many top-ranked rows to print.
+  top_n: 20
+
+  # Also fetch predicted funding rates from other venues (Binance, Bybit) for
+  # comparison. This costs one extra API call for the whole scan, not one per
+  # coin, so it's cheap to leave on.
+  include_predicted_funding: true
