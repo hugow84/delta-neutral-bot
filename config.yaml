@@ -25,8 +25,3 @@ scanner:
 
   # How many top-ranked rows to print.
   top_n: 20
-
-  # Also fetch predicted funding rates from other venues (Binance, Bybit) for
-  # comparison. This costs one extra API call for the whole scan, not one per
-  # coin, so it's cheap to leave on.
-  include_predicted_funding: true

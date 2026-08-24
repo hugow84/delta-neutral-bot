@@ -2,9 +2,9 @@
 them for printing.
 
 Split into a network-I/O function (fetch_market_data) and pure data-in/
-data-out functions (build_records, rank_opportunities, format_table,
-format_predicted_block) so later steps can feed fake payloads straight into
-the pure functions in tests, without needing to fake the network layer.
+data-out functions (build_records, rank_opportunities, format_table) so later
+steps can feed fake payloads straight into the pure functions in tests,
+without needing to fake the network layer.
 """
 
 from __future__ import annotations
@@ -30,22 +30,15 @@ class CoinRecord:
     open_interest_usd: float
 
 
-def fetch_market_data(info: Info, include_predicted: bool):
-    """Network I/O. Returns (meta, asset_ctxs, predicted_raw_or_None)."""
+def fetch_market_data(info: Info):
+    """Network I/O. Returns (meta, asset_ctxs)."""
     try:
         meta, asset_ctxs = info.meta_and_asset_ctxs()
     except Exception as e:
         print(f"Error: could not reach Hyperliquid API: {e}", file=sys.stderr)
         sys.exit(1)
 
-    predicted_raw = None
-    if include_predicted:
-        try:
-            predicted_raw = info.post("/info", {"type": "predictedFundings"})
-        except Exception as e:
-            print(f"Warning: could not fetch predicted fundings, skipping: {e}", file=sys.stderr)
-
-    return meta, asset_ctxs, predicted_raw
+    return meta, asset_ctxs
 
 
 def build_records(meta: dict, asset_ctxs: list) -> list[CoinRecord]:
@@ -152,40 +145,5 @@ def format_table(
         lines.append("*** TESTNET DATA — funding rates here are synthetic test values and do not")
         lines.append("*** reflect real market conditions. Run with --network mainnet to see live")
         lines.append("*** rates (still read-only: no keys required, no orders are ever placed).")
-
-    return "\n".join(lines)
-
-
-def format_predicted_block(ranked: list[CoinRecord], predicted_raw, top_n: int) -> str:
-    """Pure function. Compares Hyperliquid's rate to other venues' predicted
-    rates for the top-N ranked coins. Informational only, not part of the
-    ranking/sort itself."""
-    if not predicted_raw:
-        return ""
-
-    predicted_by_coin = {}
-    for entry in predicted_raw:
-        if not isinstance(entry, list) or len(entry) != 2:
-            continue
-        coin, venues = entry
-        predicted_by_coin[coin] = {
-            venue: v.get("fundingRate") for venue, v in venues if isinstance(v, dict)
-        }
-
-    top = ranked[:top_n]
-    rows = [r for r in top if r.name in predicted_by_coin]
-    if not rows:
-        return ""
-
-    lines = ["", "Predicted funding across venues (hourly rate):"]
-    header = f"{'Coin':<9} {'HlPerp':<12} {'BinPerp':<12} {'BybitPerp':<12}"
-    lines.append(header)
-    for r in rows:
-        venues = predicted_by_coin[r.name]
-        cells = []
-        for venue in ("HlPerp", "BinPerp", "BybitPerp"):
-            rate = venues.get(venue)
-            cells.append(f"{float(rate) * 100:.5f}%" if rate is not None else "—")
-        lines.append(f"{r.name:<9} {cells[0]:<12} {cells[1]:<12} {cells[2]:<12}")
 
     return "\n".join(lines)

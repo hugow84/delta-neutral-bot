@@ -12,7 +12,7 @@ import sys
 
 from bot.config import load_settings
 from bot.hl_client import build_info_client
-from bot.scanner import build_records, fetch_market_data, format_predicted_block, format_table, rank_opportunities
+from bot.scanner import build_records, fetch_market_data, format_table, rank_opportunities
 
 
 def main():
@@ -35,16 +35,11 @@ def main():
     network = args.network or settings.network_default
 
     info = build_info_client(network)
-    meta, asset_ctxs, predicted_raw = fetch_market_data(info, settings.scanner.include_predicted_funding)
+    meta, asset_ctxs = fetch_market_data(info)
     records = build_records(meta, asset_ctxs)
     ranked = rank_opportunities(records, settings.scanner)
 
     print(format_table(ranked, network, settings.scanner, total_scanned=len(records)))
-
-    if settings.scanner.include_predicted_funding and predicted_raw:
-        block = format_predicted_block(ranked, predicted_raw, settings.scanner.top_n)
-        if block:
-            print(block)
 
 
 if __name__ == "__main__":

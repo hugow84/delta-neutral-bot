@@ -19,7 +19,6 @@ class ScannerSettings:
     min_24h_volume_usd: float
     min_open_interest_usd: float
     top_n: int
-    include_predicted_funding: bool
 
 
 @dataclass
@@ -48,7 +47,6 @@ def load_settings(config_path: Path = CONFIG_PATH) -> Settings:
             min_24h_volume_usd=float(scanner_raw["min_24h_volume_usd"]),
             min_open_interest_usd=float(scanner_raw["min_open_interest_usd"]),
             top_n=int(scanner_raw["top_n"]),
-            include_predicted_funding=bool(scanner_raw["include_predicted_funding"]),
         )
     except (KeyError, TypeError, ValueError) as e:
         print(f"Error: config file {config_path} is missing or has an invalid value: {e}", file=sys.stderr)

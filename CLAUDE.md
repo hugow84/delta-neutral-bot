@@ -60,3 +60,8 @@ understand you, I risk deciding badly.
 
 Ask me. For anything involving real money, a wrong guess costs more than a
 question.
+
+- Do not add features, data, or comparisons that I did not ask for, even if
+  you think they would improve the project. Build only what I asked for. If
+  you have an idea for something extra, describe it and ask me before you
+  build it.
